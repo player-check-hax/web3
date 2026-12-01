@@ -51,11 +51,11 @@
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="text-lg sm:text-xl font-black tracking-tight text-white leading-none">
-                                HAXBALL<span class="text-emerald-400">PRO</span>
+                                HAX<span class="text-emerald-400">VIET</span>
                             </span>
-                            <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-extrabold uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 rounded">4v4 / 3v3</span>
+                            <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-extrabold uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 rounded">official</span>
                         </div>
-                        <span id="header-league-name" class="text-xs text-slate-400 font-medium tracking-wide block mt-0.5">Vietnam Haxball Championship</span>
+                        <span id="header-league-name" class="text-xs text-slate-400 font-medium tracking-wide block mt-0.5">HaxViet</span>
                     </div>
                 </div>
 
@@ -84,29 +84,22 @@
                 </nav>
 
                 <!-- Trạng thái Quyền & Nút Đăng nhập / Đăng xuất Admin -->
-                <div class="flex items-center gap-2 sm:gap-3">
-                    <!-- Badge Chế độ Người xem -->
-                    <span id="viewer-badge" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-semibold text-slate-400">
-                        <i data-lucide="eye" class="w-3.5 h-3.5 text-slate-500"></i>
-                        Người xem
+                 <!-- Trạng thái & Nút Đăng nhập Discord -->
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="viewer-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800">
+                        Chế độ Người xem
                     </span>
 
-                    <!-- Badge Admin Mode -->
-                    <span id="admin-badge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-[11px] font-black uppercase tracking-wider text-amber-400 shadow-sm shadow-amber-500/10">
-                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-                        ADMIN
+                    <span id="admin-badge" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                        Admin Mode
                     </span>
 
-                    <!-- Nút Đăng nhập Admin -->
-                    <button id="login-admin-btn" onclick="openAdminLoginModal()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-400 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
-                        <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-400"></i>
-                        <span>Đăng nhập Admin</span>
+                    <button id="btn-admin-login" onclick="loginWithDiscord()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#5865F2] hover:bg-[#4752C4] text-white transition flex items-center gap-2 shadow-lg shadow-[#5865F2]/20">
+                        Đăng nhập Discord
                     </button>
 
-                    <!-- Nút Đăng xuất Admin -->
-                    <button id="logout-admin-btn" onclick="logoutAdmin()" class="hidden px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-400 text-xs sm:text-sm font-bold transition items-center gap-1.5">
-                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                        <span class="hidden sm:inline">Đăng xuất</span>
+                    <button id="btn-admin-logout" onclick="logoutAdmin()" class="hidden px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-slate-700 hover:border-rose-500/40 transition">
+                        Đăng xuất
                     </button>
                 </div>
             </div>
@@ -149,8 +142,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
                     <div class="flex items-center gap-2.5">
-                        <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Bảng Xếp Hạng Giải Đấu</h1>
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Tự động cập nhật</span>
+                        <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Bảng Xếp Hạng</h1>
                     </div>
                     <p class="text-sm text-slate-400 mt-1">Bấm trực tiếp vào tên hoặc logo đội bóng để xem danh sách cầu thủ & chỉ số bàn thắng</p>
                 </div>
@@ -178,7 +170,7 @@
                         <thead>
                             <tr class="bg-slate-950/80 border-b border-slate-800 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-400">
                                 <th class="py-4 pl-4 pr-2 w-12 text-center">#</th>
-                                <th class="py-4 px-3 min-w-[200px]">Đội Tuyển Haxball</th>
+                                <th class="py-4 px-3 min-w-[200px]">Đội Haxball</th>
                                 <th class="py-4 px-3 text-center" title="Số trận đã đấu">Trận</th>
                                 <th class="py-4 px-3 text-center" title="Thắng">T</th>
                                 <th class="py-4 px-3 text-center" title="Hòa">H</th>
@@ -277,19 +269,15 @@
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4 bg-[#0d1323] border border-slate-800 p-2 rounded-2xl">
                 <div class="flex flex-wrap items-center gap-1.5" id="stats-sort-tabs">
                     <button onclick="setStatsSort('goals')" data-sort="goals" class="stats-sort-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
-                        <i data-lucide="flame" class="w-4 h-4"></i>
                         Vua Phá Lưới (Bàn thắng)
                     </button>
                     <button onclick="setStatsSort('assists')" data-sort="assists" class="stats-sort-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
-                        <i data-lucide="sparkles" class="w-4 h-4"></i>
                         Vua Kiến Tạo
                     </button>
                     <button onclick="setStatsSort('ga')" data-sort="ga" class="stats-sort-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
-                        <i data-lucide="zap" class="w-4 h-4"></i>
                         Tổng Đóng Góp (G+A)
                     </button>
                     <button onclick="setStatsSort('og')" data-sort="og" class="stats-sort-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
-                        <i data-lucide="alert-octagon" class="w-4 h-4"></i>
                         Phản Lưới Nhà (OG)
                     </button>
                 </div>
@@ -512,13 +500,13 @@
                         <form onsubmit="handleAddMatch(event)" class="space-y-4">
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-300 mb-1">Đội Nhà (Red) <span class="text-rose-400">*</span></label>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1"> Đội 1 <span class="text-rose-400">*</span></label>
                                     <select id="match-home-select" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
                                         <!-- Render bằng JS -->
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-300 mb-1">Đội Khách (Blue) <span class="text-rose-400">*</span></label>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1">Đội 2 <span class="text-rose-400">*</span></label>
                                     <select id="match-away-select" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
                                         <!-- Render bằng JS -->
                                     </select>
@@ -551,11 +539,11 @@
                                 </div>
                                 <div id="initial-score-box" class="hidden grid-cols-2 gap-3 pt-2 border-t border-slate-800">
                                     <div>
-                                        <label class="block text-[11px] text-slate-400 mb-1">Bàn thắng Đội Nhà</label>
+                                        <label class="block text-[11px] text-slate-400 mb-1">Bàn thắng 1</label>
                                         <input type="number" id="init-home-score" min="0" value="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm font-bold text-center text-white">
                                     </div>
                                     <div>
-                                        <label class="block text-[11px] text-slate-400 mb-1">Bàn thắng Đội Khách</label>
+                                        <label class="block text-[11px] text-slate-400 mb-1">Bàn thắng 2</label>
                                         <input type="number" id="init-away-score" min="0" value="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm font-bold text-center text-white">
                                     </div>
                                 </div>
@@ -668,7 +656,7 @@
                         <div id="md-home-logo" class="w-16 h-16 rounded-2xl flex items-center justify-center shadow-lg"></div>
                         <div>
                             <div id="md-home-name" class="font-black text-base sm:text-lg text-white group-hover:text-emerald-400 transition">Home Team</div>
-                            <span class="text-[11px] font-bold uppercase text-rose-400">Đội Nhà (Red)</span>
+                            <span class="text-[11px] font-bold uppercase text-rose-400">Đội 1</span>
                         </div>
                     </div>
 
@@ -687,7 +675,7 @@
                         <div id="md-away-logo" class="w-16 h-16 rounded-2xl flex items-center justify-center shadow-lg"></div>
                         <div>
                             <div id="md-away-name" class="font-black text-base sm:text-lg text-white group-hover:text-emerald-400 transition">Away Team</div>
-                            <span class="text-[11px] font-bold uppercase text-cyan-400">Đội Khách (Blue)</span>
+                            <span class="text-[11px] font-bold uppercase text-cyan-400">Đội 2</span>
                         </div>
                     </div>
                 </div>
@@ -814,11 +802,11 @@
                         <div class="flex items-center gap-1.5">
                             <button type="button" onclick="addScoreEventRow('home')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-bold transition flex items-center gap-1">
                                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                <span>+ Bàn Đội Nhà</span>
+                                <span>+ Bàn 1</span>
                             </button>
                             <button type="button" onclick="addScoreEventRow('away')" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 text-xs font-bold transition flex items-center gap-1">
                                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                <span>+ Bàn Đội Khách</span>
+                                <span>+ Bàn Đội 2</span>
                             </button>
                         </div>
                     </div>
@@ -896,9 +884,11 @@
     <!-- ================================================================== -->
     <script>
         const STORAGE_KEY = 'haxball_tournament_data_v1';
-        const ADMIN_PASS_KEY = 'haxball_admin_password_v1';
-        const ADMIN_SESSION_KEY = 'haxball_admin_authenticated';
-        const DEFAULT_ADMIN_PASS = 'admin123';
+const ADMIN_SESSION_KEY = 'haxball_admin_authenticated';
+        const ADMIN_DISCORD_IDS = [
+            '954349027380576317',
+            'YOUR_DISCORD_USER_ID_2'
+        ];
 
         // Dữ liệu mẫu mặc định kèm chi tiết người ghi bàn, kiến tạo và phản lưới nhà
         const DEFAULT_DATA = {
@@ -1001,25 +991,41 @@
             ]
         };
 
-        // Trạng thái ứng dụng & Phân quyền
+        // Trạng thái ứng dụng & Phân quyền Discord
         let appState = loadData();
         let currentLogoBase64 = '';
-        let isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
+        let currentAuthUser = null;
+        let isAdmin = false;
         let currentStatsSort = 'goals'; // 'goals' | 'assists' | 'ga' | 'og'
         let activeScoreMatch = null; // Lưu trận đấu đang mở trong Modal Nhập Tỷ Số
+
+        function getDiscordId(user) {
+            if (!user) return null;
+            return (
+                user.user_metadata?.provider_id ||
+                user.user_metadata?.sub ||
+                user.identities?.find(i => i.provider === 'discord')?.id ||
+                null
+            );
+        }
+
+        function checkIsAdminUser(user) {
+            const discordId = getDiscordId(user);
+            return Boolean(discordId && ADMIN_DISCORD_IDS.includes(String(discordId)));
+        }
 
         // --- KIỂM TRA QUYỀN ADMIN ---
         function requireAdmin() {
             if (!isAdmin) {
-                showToast('Bạn cần đăng nhập quyền Admin để thực hiện thao tác này!', true);
-                openAdminLoginModal();
+                if (!currentAuthUser) {
+                    showToast('Vui lòng đăng nhập Discord để truy cập quyền Admin!', true);
+                    loginWithDiscord();
+                } else {
+                    showToast('Tài khoản Discord này không có quyền Admin!', true);
+                }
                 return false;
             }
             return true;
-        }
-
-        function getAdminPassword() {
-            return localStorage.getItem(ADMIN_PASS_KEY) || DEFAULT_ADMIN_PASS;
         }
 
         function syncRoleUI() {
@@ -1030,58 +1036,81 @@
             const adminElements = document.querySelectorAll('.admin-only');
 
             if (isAdmin) {
-                loginBtn.classList.add('hidden');
-                logoutBtn.classList.remove('hidden');
-                logoutBtn.classList.add('inline-flex');
-                viewerBadge.classList.add('hidden');
-                viewerBadge.classList.remove('xl:inline-flex');
-                adminBadge.classList.remove('hidden');
-                adminBadge.classList.add('inline-flex');
-
+                if (loginBtn) loginBtn.classList.add('hidden');
+                if (logoutBtn) {
+                    logoutBtn.classList.remove('hidden');
+                    logoutBtn.classList.add('inline-flex');
+                }
+                if (viewerBadge) {
+                    viewerBadge.classList.add('hidden');
+                    viewerBadge.classList.remove('xl:inline-flex');
+                }
+                if (adminBadge) {
+                    adminBadge.classList.remove('hidden');
+                    adminBadge.classList.add('inline-flex');
+                }
                 adminElements.forEach(el => el.classList.remove('hidden'));
             } else {
-                loginBtn.classList.remove('hidden');
-                logoutBtn.classList.add('hidden');
-                logoutBtn.classList.remove('inline-flex');
-                viewerBadge.classList.remove('hidden');
-                viewerBadge.classList.add('xl:inline-flex');
-                adminBadge.classList.add('hidden');
-                adminBadge.classList.remove('inline-flex');
-
+                if (viewerBadge) {
+                    viewerBadge.classList.remove('hidden');
+                    viewerBadge.classList.add('xl:inline-flex');
+                }
+                if (adminBadge) {
+                    adminBadge.classList.add('hidden');
+                    adminBadge.classList.remove('inline-flex');
+                }
                 adminElements.forEach(el => el.classList.add('hidden'));
+
+                if (currentAuthUser) {
+                    if (loginBtn) loginBtn.classList.add('hidden');
+                    if (logoutBtn) {
+                        logoutBtn.classList.remove('hidden');
+                        logoutBtn.classList.add('inline-flex');
+                    }
+                } else {
+                    if (loginBtn) loginBtn.classList.remove('hidden');
+                    if (logoutBtn) {
+                        logoutBtn.classList.add('hidden');
+                        logoutBtn.classList.remove('inline-flex');
+                    }
+                }
+            }
+        }
+
+        async function loginWithDiscord() {
+            if (!db) {
+                showToast('Chưa kết nối được Supabase!', true);
+                return;
+            }
+            const { error } = await db.auth.signInWithOAuth({
+                provider: 'discord',
+                options: {
+                    redirectTo: window.location.origin + window.location.pathname
+                }
+            });
+            if (error) {
+                console.error('Lỗi đăng nhập Discord:', error);
+                showToast('Không thể đăng nhập bằng Discord!', true);
             }
         }
 
         function openAdminLoginModal() {
-            document.getElementById('admin-password-input').value = '';
-            document.getElementById('admin-login-error').classList.add('hidden');
-            const modal = document.getElementById('admin-login-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            setTimeout(() => document.getElementById('admin-password-input').focus(), 100);
+            loginWithDiscord();
         }
 
         function closeAdminLoginModal() {
             const modal = document.getElementById('admin-login-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function handleAdminLogin(e) {
-            e.preventDefault();
-            const inputPass = document.getElementById('admin-password-input').value;
-            if (inputPass === getAdminPassword()) {
-                isAdmin = true;
-                sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
-                closeAdminLoginModal();
-                renderAll();
-                showToast('Đăng nhập Admin thành công! Đã mở khóa quyền quản lý.');
-            } else {
-                document.getElementById('admin-login-error').classList.remove('hidden');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
             }
         }
 
-        function logoutAdmin() {
+        async function logoutAdmin() {
+            if (db) {
+                await db.auth.signOut();
+            }
+            currentAuthUser = null;
             isAdmin = false;
             sessionStorage.removeItem(ADMIN_SESSION_KEY);
             const currentHash = window.location.hash.replace('#', '');
@@ -1089,20 +1118,7 @@
                 navigateTo('standings');
             }
             renderAll();
-            showToast('Đã đăng xuất Admin. Quay về chế độ Người xem.');
-        }
-
-        function handleChangeAdminPassword(e) {
-            e.preventDefault();
-            if (!requireAdmin()) return;
-            const newPass = document.getElementById('new-admin-password').value.trim();
-            if (newPass.length < 4) {
-                showToast('Mật khẩu mới phải có ít nhất 4 ký tự!', true);
-                return;
-            }
-            localStorage.setItem(ADMIN_PASS_KEY, newPass);
-            document.getElementById('new-admin-password').value = '';
-            showToast('Đã đổi mật khẩu Admin thành công!');
+            showToast('Đã đăng xuất tài khoản Discord. Quay về chế độ Người xem.');
         }
 
         // --- 1. LƯU TRỮ LOCALSTORAGE (TƯƠNG THÍCH NGƯỢC) ---
@@ -1625,7 +1641,6 @@
                     <div class="bg-[#0d1323] border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
                         <div class="bg-slate-950/80 px-5 py-3 border-b border-slate-800 flex items-center justify-between">
                             <span class="text-sm font-black uppercase tracking-wider text-emerald-400 flex items-center gap-2">
-                                <i data-lucide="swords" class="w-4 h-4"></i>
                                 ${round}
                             </span>
                             <span class="text-xs text-slate-500 font-semibold">${matches.length} trận</span>
@@ -1670,7 +1685,6 @@
                         <div class="flex items-start justify-between gap-3">
                             <div>
                                 <span class="text-[11px] font-extrabold uppercase tracking-wider ${accentColor} flex items-center gap-1.5">
-                                    <i data-lucide="${icon}" class="w-3.5 h-3.5"></i>
                                     ${title}
                                 </span>
                                 <h3 class="text-xl font-black text-white mt-1.5 truncate">
@@ -2134,7 +2148,7 @@
             const awayId = document.getElementById('match-away-select').value;
 
             if (homeId === awayId) {
-                showToast('Đội Nhà và Đội Khách không được trùng nhau!', true);
+                showToast('Đội 1 và Đội 2 không được trùng nhau!', true);
                 return;
             }
 
@@ -2243,11 +2257,11 @@
 
             document.getElementById('md-events-container').innerHTML = `
                 <div class="space-y-2.5">
-                    <div class="text-[11px] font-bold uppercase text-rose-400 pb-1 border-b border-slate-800">Bàn thắng của ${home ? home.tag : 'Đội Nhà'}</div>
+                    <div class="text-[11px] font-bold uppercase text-rose-400 pb-1 border-b border-slate-800">Bàn thắng của ${home ? home.tag : 'Đội 1'}</div>
                     ${homeEvents.length > 0 ? homeEvents.map(renderEventCard).join('') : '<div class="text-xs text-slate-500 py-4 text-center bg-slate-950/40 rounded-xl border border-slate-800/60">Chưa ghi nhận bàn thắng chi tiết</div>'}
                 </div>
                 <div class="space-y-2.5">
-                    <div class="text-[11px] font-bold uppercase text-cyan-400 pb-1 border-b border-slate-800">Bàn thắng của ${away ? away.tag : 'Đội Khách'}</div>
+                    <div class="text-[11px] font-bold uppercase text-cyan-400 pb-1 border-b border-slate-800">Bàn thắng của ${away ? away.tag : 'Đội 2'}</div>
                     ${awayEvents.length > 0 ? awayEvents.map(renderEventCard).join('') : '<div class="text-xs text-slate-500 py-4 text-center bg-slate-950/40 rounded-xl border border-slate-800/60">Chưa ghi nhận bàn thắng chi tiết</div>'}
                 </div>
             `;
@@ -2291,7 +2305,7 @@
             listEl.innerHTML = '';
             const events = Array.isArray(match.events) ? match.events : [];
             if (events.length === 0) {
-                listEl.innerHTML = `<div id="sm-empty-events" class="text-xs text-slate-500 text-center py-4">Chưa có bàn thắng nào được thêm. Bấm "+ Bàn Đội Nhà" hoặc "+ Bàn Đội Khách" ở trên để ghi nhận cầu thủ ghi bàn & kiến tạo.</div>`;
+                listEl.innerHTML = `<div id="sm-empty-events" class="text-xs text-slate-500 text-center py-4">Chưa có bàn thắng nào được thêm. Bấm "+ Bàn 1" hoặc "+ Bàn Đội 2" ở trên để ghi nhận cầu thủ ghi bàn & kiến tạo.</div>`;
             } else {
                 events.forEach(ev => addScoreEventRow(ev.side, ev));
             }
@@ -2784,18 +2798,57 @@
             }
         }
 
-        window.addEventListener('DOMContentLoaded', async () => {
-            document.getElementById('match-date').value = new Date().toISOString().slice(0, 10);
+            window.addEventListener('DOMContentLoaded', async () => {
+                const dateInput = document.getElementById('match-date');
+                if (dateInput) {
+                    dateInput.value = new Date().toISOString().slice(0, 10);
+                }
 
-            setupLogoDropzone();
-            resetTeamForm();
-            renderAll();
+                if (typeof setupLogoDropzone === 'function') setupLogoDropzone();
+                if (typeof resetTeamForm === 'function') resetTeamForm();
 
-            const initialHash = window.location.hash.replace('#', '');
-            navigateTo(initialHash || 'standings', false);
+                if (db) {
+                    const { data: { session } } = await db.auth.getSession();
+                    currentAuthUser = session?.user || null;
+                    isAdmin = checkIsAdminUser(currentAuthUser);
+                    sessionStorage.setItem(ADMIN_SESSION_KEY, isAdmin ? 'true' : 'false');
 
-            await dongBoDuLieu();
-        });
+                    db.auth.onAuthStateChange((event, newSession) => {
+                        currentAuthUser = newSession?.user || null;
+                        const prevAdmin = isAdmin;
+                        isAdmin = checkIsAdminUser(currentAuthUser);
+                        sessionStorage.setItem(ADMIN_SESSION_KEY, isAdmin ? 'true' : 'false');
+
+                        if (event === 'SIGNED_IN' && currentAuthUser) {
+                            const name = currentAuthUser.user_metadata?.full_name || currentAuthUser.user_metadata?.name || 'Discord User';
+                            if (isAdmin && !prevAdmin) {
+                                showToast(`Xin chào Admin ${name}!`);
+                            } else if (!isAdmin) {
+                                showToast(`Đã đăng nhập ${name} (Chế độ Người xem).`, true);
+                            }
+                        }
+
+                        const currentHash = window.location.hash.replace('#', '');
+                        if (!isAdmin && currentHash === 'manage') {
+                            navigateTo('standings');
+                        }
+                        renderAll();
+                    });
+                }
+
+                renderAll();
+
+                const initialHash = window.location.hash.replace('#', '');
+                if (initialHash === 'manage' && !isAdmin) {
+                    navigateTo('standings', false);
+                } else {
+                    navigateTo(initialHash || 'standings', false);
+                }
+
+                if (typeof dongBoDuLieu === 'function') {
+                    await dongBoDuLieu();
+                }
+            });
     </script>
 </body>
 </html>
