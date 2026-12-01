@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Haxball Pro League - Hệ Thống Quản Lý Giải Đấu eSports</title>
+    <title>HaxViet </title>
     <!-- Tải Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Tải Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2697,6 +2699,131 @@
             const initialHash = window.location.hash.replace('#', '');
             navigateTo(initialHash || 'standings', false);
         });
+        <script>
+  const SUPABASE_URL = 'https://rwozmkvroddvtoesohii.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_...';
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // Lưu đội bóng + logo + danh sách cầu thủ
+  async function luuDoiBongMoi({ logoFile, name, tag, color, region, roster }) {
+    let logoUrl = null;
+    if (logoFile) {
+      const ext = logoFile.name.split('.').pop();
+      const filePath = `${Date.now()}-${tag.toLowerCase()}.${ext}`;
+      const { error: upErr } = await db.storage.from('team-logos').upload(filePath, logoFile, { upsert: true });
+      if (upErr) return console.error(upErr);
+      logoUrl = db.storage.from('team-logos').getPublicUrl(filePath).data.publicUrl;
+    }
+
+    const { data: team, error: tErr } = await db
+      .from('teams')
+      .insert([{ name: name.trim(), tag: tag.trim().toUpperCase(), color, region: region?.trim() || null, logo_url: logoUrl }])
+      .select().single();
+    if (tErr) return console.error(tErr);
+
+    const validPlayers = (roster || [])
+      .filter(p => p.ingame_name?.trim())
+      .map(p => ({
+        team_id: team.id,
+        ingame_name: p.ingame_name.trim(),
+        position: p.position,
+        jersey_number: p.jersey_number ? Number(p.jersey_number) : null,
+        is_captain: Boolean(p.is_captain)
+      }));
+
+    if (validPlayers.length) {
+      const { error: pErr } = await db.from('players').insert(validPlayers);
+      if (pErr) return console.error(pErr);
+    }
+    await dongBoDuLieu();
+  }
+
+  // Ghi 1 bàn thắng + kiến tạo (nếu có) và tự cập nhật tỉ số trận
+  async function themBanThang({ matchId, teamId, scorerId, assistId = null, minute = null }) {
+    if (!matchId || !teamId || !scorerId) return;
+
+    const { error: gErr } = await db.from('match_goals').insert([{
+      match_id: matchId,
+      team_id: teamId,
+      scorer_id: scorerId,
+      assist_id: assistId || null,
+      minute: minute ? Number(minute) : null
+    }]);
+    if (gErr) return console.error(gErr);
+
+    const { data: match } = await db.from('matches').select('home_team_id, away_team_id').eq('id', matchId).single();
+    const { data: allGoals } = await db.from('match_goals').select('team_id').eq('match_id', matchId);
+
+    if (match && allGoals) {
+      const home_score = allGoals.filter(g => g.team_id === match.home_team_id).length;
+      const away_score = allGoals.filter(g => g.team_id === match.away_team_id).length;
+      await db.from('matches').update({ home_score, away_score }).eq('id', matchId);
+    }
+    await dongBoDuLieu();
+  }
+
+  // Tính Bảng xếp hạng từ đội + trận đã kết thúc
+  function tinhBXH(teams, matches) {
+    const bang = {};
+    for (const t of teams) {
+      bang[t.id] = { id: t.id, name: t.name, tag: t.tag, logo_url: t.logo_url, played: 0, win: 0, draw: 0, loss: 0, gf: 0, ga: 0, gd: 0, pts: 0 };
+    }
+    for (const m of matches) {
+      if (m.status !== 'finished') continue;
+      const home = bang[m.home_team_id], away = bang[m.away_team_id];
+      if (!home || !away) continue;
+      const hs = Number(m.home_score) || 0, as = Number(m.away_score) || 0;
+      home.played++; away.played++;
+      home.gf += hs; home.ga += as;
+      away.gf += as; away.ga += hs;
+      if (hs > as) { home.win++; home.pts += 3; away.loss++; }
+      else if (hs < as) { away.win++; away.pts += 3; home.loss++; }
+      else { home.draw++; away.draw++; home.pts += 1; away.pts += 1; }
+    }
+    return Object.values(bang)
+      .map(r => ({ ...r, gd: r.gf - r.ga }))
+      .sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf);
+  }
+
+  // Tính Vua phá lưới & Vua kiến tạo
+  function tinhThongKeCaNhan(goalsRows, players, teams) {
+    const pMap = Object.fromEntries(players.map(p => [p.id, p]));
+    const tMap = Object.fromEntries(teams.map(t => [t.id, t]));
+    const stats = {};
+    const ensure = (id, fbTeam) => {
+      if (!id) return null;
+      if (!stats[id]) {
+        const p = pMap[id], t = tMap[fbTeam || p?.team_id];
+        stats[id] = { player_id: id, ingame_name: p?.ingame_name || 'Unknown', team_tag: t?.tag || '', logo_url: t?.logo_url || '', goals: 0, assists: 0 };
+      }
+      return stats[id];
+    };
+    for (const g of goalsRows) {
+      const s = ensure(g.scorer_id, g.team_id); if (s) s.goals++;
+      const a = ensure(g.assist_id, g.team_id); if (a) a.assists++;
+    }
+    const all = Object.values(stats);
+    return {
+      topScorers: all.filter(x => x.goals > 0).sort((a, b) => b.goals - a.goals || b.assists - a.assists),
+      topAssists: all.filter(x => x.assists > 0).sort((a, b) => b.assists - a.assists || b.goals - a.goals)
+    };
+  }
+
+  // Kéo toàn bộ dữ liệu từ Supabase khi mở trang / reset / redeploy
+  async function dongBoDuLieu() {
+    const [{ data: teams = [] }, { data: players = [] }, { data: matches = [] }, { data: goals = [] }] = await Promise.all([
+      db.from('teams').select('*'),
+      db.from('players').select('*'),
+      db.from('matches').select('*').order('created_at', { ascending: true }),
+      db.from('match_goals').select('*')
+    ]);
+    const bxh = tinhBXH(teams, matches);
+    const { topScorers, topAssists } = tinhThongKeCaNhan(goals, players, teams);
+    // Gắn hàm render giao diện của bạn vào đây: renderTeams, renderMatches, renderStandings(bxh), renderScorers(topScorers), renderAssists(topAssists)
+  }
+
+  dongBoDuLieu();
+</script>
     </script>
 </body>
 </html>
