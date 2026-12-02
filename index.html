@@ -84,26 +84,38 @@
                 </nav>
 
                 <!-- Trạng thái Quyền & Nút Đăng nhập / Đăng xuất Admin -->
-                 <!-- Trạng thái & Nút Đăng nhập Discord -->
-                    <div class="flex items-center gap-2 shrink-0">
-                        <span id="viewer-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800">
+                <!-- Trạng thái & Nút Đăng nhập Discord -->
+                <div class="flex items-center gap-2.5 shrink-0 relative" id="discord-auth-wrapper">
+                    <span id="viewer-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-400 border border-slate-800">
                         Chế độ Người xem
-                    </span>
-
-                    <span id="admin-badge" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                        Admin Mode
                     </span>
 
                     <button id="btn-admin-login" onclick="loginWithDiscord()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#5865F2] hover:bg-[#4752C4] text-white transition flex items-center gap-2 shadow-lg shadow-[#5865F2]/20">
                         Đăng nhập Discord
                     </button>
 
-                    <button id="btn-admin-logout" onclick="logoutAdmin()" class="hidden px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-slate-700 hover:border-rose-500/40 transition">
-                        Đăng xuất
-                    </button>
+                    <!-- Nút Avatar + Tên khi đã đăng nhập -->
+                    <div id="discord-user-menu-wrap" class="relative hidden">
+                        <button type="button" id="discord-menu-trigger" onclick="toggleDiscordMenu(event)" class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/90 transition">
+                            <img id="discord-avatar" src="" alt="Avatar" class="w-7 h-7 rounded-full object-cover border border-emerald-400/50 shrink-0">
+                            <span id="discord-username" class="text-xs sm:text-sm font-bold text-white max-w-[120px] truncate">User</span>
+                            <span id="discord-admin-tag" class="hidden px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold uppercase">Admin</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+                        </button>
+                    </div>
+                        <!-- Menu xổ xuống -->
+                        <div id="discord-dropdown" class="hidden absolute right-0 mt-2 w-52 rounded-2xl bg-[#0d1323] border border-slate-700/90 shadow-2xl py-1.5 z-50">
+                            <div class="px-3.5 py-2 border-b border-slate-800">
+                                <div id="discord-dropdown-name" class="text-xs font-extrabold text-white truncate">User</div>
+                                <div id="discord-dropdown-role" class="text-[11px] text-slate-400 mt-0.5">Người xem</div>
+                            </div>
+                            <button type="button" onclick="logoutAdmin()" class="w-full px-3.5 py-2.5 text-left text-xs sm:text-sm font-bold text-rose-400 hover:bg-rose-500/15 flex items-center gap-2 transition">
+                                <i data-lucide="log-out" class="w-4 h-4"></i>
+                                <span>Đăng xuất</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
 
         <!-- Menu Điều Hướng Mobile / Tablet -->
         <div class="lg:hidden border-t border-slate-800/80 bg-[#0a0f1d] px-2 py-2 overflow-x-auto">
@@ -1028,53 +1040,74 @@ const ADMIN_SESSION_KEY = 'haxball_admin_authenticated';
             return true;
         }
 
+        function toggleDiscordMenu(e) {
+            if (e) e.stopPropagation();
+            const dropdown = document.getElementById('discord-dropdown');
+            if (!dropdown) return;
+            dropdown.classList.toggle('hidden');
+            lucide.createIcons();
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('discord-user-menu-wrap');
+            const dropdown = document.getElementById('discord-dropdown');
+            if (wrap && dropdown && !wrap.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
         function syncRoleUI() {
-            const loginBtn = document.getElementById('login-admin-btn');
-            const logoutBtn = document.getElementById('logout-admin-btn');
+            const loginBtn = document.getElementById('btn-admin-login');
             const viewerBadge = document.getElementById('viewer-badge');
-            const adminBadge = document.getElementById('admin-badge');
+            const menuWrap = document.getElementById('discord-user-menu-wrap');
+            const dropdown = document.getElementById('discord-dropdown');
+            const avatarImg = document.getElementById('discord-avatar');
+            const usernameEl = document.getElementById('discord-username');
+            const adminTag = document.getElementById('discord-admin-tag');
+            const ddName = document.getElementById('discord-dropdown-name');
+            const ddRole = document.getElementById('discord-dropdown-role');
             const adminElements = document.querySelectorAll('.admin-only');
 
-            if (isAdmin) {
-                if (loginBtn) loginBtn.classList.add('hidden');
-                if (logoutBtn) {
-                    logoutBtn.classList.remove('hidden');
-                    logoutBtn.classList.add('inline-flex');
+            if (currentAuthUser) {
+                const meta = currentAuthUser.user_metadata || {};
+                const displayName = meta.custom_claims?.global_name || meta.full_name || meta.name || 'Discord User';
+                const discordId = getDiscordId(currentAuthUser);
+                const fallbackAvatar = `https://cdn.discordapp.com/embed/avatars/${Number(discordId || 0) % 5}.png`;
+                const avatarUrl = meta.avatar_url || meta.picture || fallbackAvatar;
+
+                if (avatarImg) {
+                    avatarImg.src = avatarUrl;
+                    avatarImg.onerror = () => { avatarImg.src = fallbackAvatar; };
                 }
+                if (usernameEl) usernameEl.textContent = displayName;
+                if (ddName) ddName.textContent = displayName;
+                if (ddRole) ddRole.textContent = isAdmin ? 'Quản trị viên (Admin)' : 'Người xem';
+
+                if (adminTag) {
+                    if (isAdmin) adminTag.classList.remove('hidden');
+                    else adminTag.classList.add('hidden');
+                }
+
+                if (menuWrap) menuWrap.classList.remove('hidden');
+                if (loginBtn) loginBtn.classList.add('hidden');
                 if (viewerBadge) {
                     viewerBadge.classList.add('hidden');
-                    viewerBadge.classList.remove('xl:inline-flex');
+                    viewerBadge.classList.remove('sm:inline-flex');
                 }
-                if (adminBadge) {
-                    adminBadge.classList.remove('hidden');
-                    adminBadge.classList.add('inline-flex');
-                }
-                adminElements.forEach(el => el.classList.remove('hidden'));
             } else {
+                if (menuWrap) menuWrap.classList.add('hidden');
+                if (dropdown) dropdown.classList.add('hidden');
+                if (loginBtn) loginBtn.classList.remove('hidden');
                 if (viewerBadge) {
                     viewerBadge.classList.remove('hidden');
-                    viewerBadge.classList.add('xl:inline-flex');
-                }
-                if (adminBadge) {
-                    adminBadge.classList.add('hidden');
-                    adminBadge.classList.remove('inline-flex');
-                }
-                adminElements.forEach(el => el.classList.add('hidden'));
-
-                if (currentAuthUser) {
-                    if (loginBtn) loginBtn.classList.add('hidden');
-                    if (logoutBtn) {
-                        logoutBtn.classList.remove('hidden');
-                        logoutBtn.classList.add('inline-flex');
-                    }
-                } else {
-                    if (loginBtn) loginBtn.classList.remove('hidden');
-                    if (logoutBtn) {
-                        logoutBtn.classList.add('hidden');
-                        logoutBtn.classList.remove('inline-flex');
-                    }
+                    viewerBadge.classList.add('sm:inline-flex');
                 }
             }
+
+            adminElements.forEach(el => {
+                if (isAdmin) el.classList.remove('hidden');
+                else el.classList.add('hidden');
+            });
         }
 
         async function loginWithDiscord() {
@@ -1107,6 +1140,8 @@ const ADMIN_SESSION_KEY = 'haxball_admin_authenticated';
         }
 
         async function logoutAdmin() {
+            const dropdown = document.getElementById('discord-dropdown');
+            if (dropdown) dropdown.classList.add('hidden');
             if (db) {
                 await db.auth.signOut();
             }
